@@ -1,179 +1,147 @@
 <!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101820">
-  <meta name="description" content="ŞEHİR360 - Türkiye'nin dijital şehir atlası">
-  <title>ŞEHİR360 | Türkiye Şehir Atlası</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    :root{--bg:#101820;--panel:#17232d;--panel2:#202e39;--line:#2b3b47;--text:#f2f6f8;--muted:#9aabb7;--green:#8fc5a5;--green2:#b5ddc5;--shadow:0 14px 40px #0005}
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    button,input{font:inherit}button{cursor:pointer}
-    #app{height:100dvh;display:flex;flex-direction:column;max-width:900px;margin:auto;background:var(--bg);position:relative}
-    header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);z-index:500;background:#101820}
-    .brand{font-size:20px;font-weight:850;letter-spacing:-.8px}.brand span{color:var(--green)}.sub{font-size:9px;letter-spacing:1.8px;color:var(--muted);margin-top:2px}
-    .iconbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);display:grid;place-items:center;font-size:18px}
-    #mapwrap{position:relative;flex:1;min-height:0;background:#dce4e5}
-    #map{height:100%;width:100%;z-index:1}
-    .topsearch{position:absolute;z-index:450;top:12px;left:12px;right:12px;display:flex;gap:8px}
-    .searchbox{flex:1;display:flex;align-items:center;gap:9px;background:#17232df2;border:1px solid #ffffff20;border-radius:15px;padding:0 13px;height:48px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
-    .searchbox span{font-size:18px;color:var(--green)}.searchbox input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:14px}.searchbox input::placeholder{color:#9aabb7}
-    .maptools{position:absolute;right:12px;top:72px;z-index:450;display:flex;flex-direction:column;gap:8px}
-    .tool{width:42px;height:42px;border:1px solid #ffffff25;border-radius:13px;background:#17232df2;color:white;box-shadow:var(--shadow);font-size:17px}
-    .tool.active{background:var(--green);color:#102018}
-    .maplabel{position:absolute;left:12px;bottom:16px;z-index:450;background:#17232deF;border:1px solid #ffffff20;border-radius:12px;padding:9px 11px;font-size:11px;color:#dce7ec;box-shadow:var(--shadow);pointer-events:none}
-    .maplabel b{color:var(--green2)}
-    .bottomnav{height:68px;flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#121d26;border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom));z-index:600}
-    .navitem{border:0;background:none;color:#8496a3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:650}.navitem .ico{font-size:19px}.navitem.active{color:var(--green2)}
-    .sheet{position:absolute;z-index:520;left:10px;right:10px;bottom:12px;background:#17232df5;border:1px solid #ffffff20;border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(18px);padding:13px;transform:translateY(calc(100% + 24px));transition:transform .28s ease;max-height:58%;overflow:auto}
-    .sheet.open{transform:translateY(0)}.handle{height:4px;width:38px;border-radius:5px;background:#53636e;margin:0 auto 12px}
-    .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.sheettitle{font-size:16px;font-weight:800}.close{border:0;background:var(--panel2);color:white;border-radius:10px;width:32px;height:32px}
-    .chips{display:flex;gap:7px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel2);color:#dce5e9;padding:8px 11px;border-radius:20px;font-size:11px}.chip.on{background:var(--green);border-color:var(--green);color:#102018;font-weight:750}
-    .result{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-size:13px}.result small{display:block;color:var(--muted);margin-top:3px}.pill{font-size:10px;color:var(--green2);background:#8fc5a51c;border-radius:20px;padding:5px 8px;height:max-content}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px}.stat strong{display:block;font-size:18px}.stat small{color:var(--muted);font-size:10px}
-    .hint{font-size:11px;color:var(--muted);line-height:1.5;margin:9px 0 2px}
-    .leaflet-control-attribution{font-size:9px!important}.leaflet-control-zoom{display:none}
-    .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17232d;color:#f2f6f8}.leaflet-popup-content{margin:12px 14px;font-size:13px}.popup-title{font-weight:800;font-size:15px;margin-bottom:4px}.popup-sub{color:#aabac4;font-size:11px}
-    .loading{position:absolute;inset:0;z-index:700;display:grid;place-items:center;background:#101820;color:#dce7ec;transition:opacity .3s}.loading.hide{opacity:0;pointer-events:none}.spinner{width:26px;height:26px;border:3px solid #ffffff25;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
-    @media(min-width:700px){#app{border-left:1px solid #26343e;border-right:1px solid #26343e}.topsearch{left:20px;right:20px;top:18px}.maptools{right:20px;top:80px}.sheet{left:20px;right:auto;width:360px;bottom:18px}.maplabel{left:20px;bottom:18px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1728">
+<meta name="description" content="ŞEHİR360 — Türkiye'nin etkileşimli dijital şehir atlası">
+<title>ŞEHİR360 — Türkiye Dijital Şehir Atlası</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org"><link rel="preconnect" href="https://nominatim.openstreetmap.org"><link rel="preconnect" href="https://overpass-api.de">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1422;--surface:#111f31;--surface2:#17283d;--surface3:#20364d;--line:#2b4058;--text:#f2f6fb;--muted:#9aadc2;--accent:#79d6b1;--accent2:#b9f1dc;--shadow:0 18px 55px #02081380}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input{font:inherit}button{cursor:pointer}
+body[data-theme="light"]{color-scheme:light;--bg:#f1f5f6;--surface:#fff;--surface2:#f3f7f8;--surface3:#e5edef;--line:#d6e0e4;--text:#17252e;--muted:#657984;--accent:#14785c;--accent2:#12634c;--shadow:0 16px 45px #1d34401c}
+body[data-theme="navy"]{color-scheme:dark;--bg:#081b35;--surface:#0d2545;--surface2:#123052;--surface3:#1a3e63;--line:#294d70;--text:#eff6ff;--muted:#9bb4ce;--accent:#75cbd8;--accent2:#b5eaf0;--shadow:0 18px 55px #00102788}
+#app{height:100dvh;max-width:1180px;margin:auto;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+header{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line);background:var(--surface);z-index:10}
+.brand{font-size:21px;font-weight:900;letter-spacing:-1px}.brand em{font-style:normal;color:var(--accent)}.eyebrow{font-size:9px;letter-spacing:1.7px;color:var(--muted);margin-top:2px;font-weight:750}
+.head-actions{display:flex;gap:8px}.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--text);display:grid;place-items:center;font-size:18px}
+main{position:relative;flex:1;min-height:0}#map{position:absolute;inset:0;background:#dbe5e7}
+.topbar{position:absolute;z-index:5;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:center}.search{height:47px;flex:1;display:flex;align-items:center;gap:9px;padding:0 13px;background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.search span{font-size:19px;color:var(--accent)}.search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}.search input::placeholder{color:var(--muted)}
+.search-results{position:absolute;top:53px;left:0;right:54px;max-height:260px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);display:none}.search-results.show{display:block}.suggestion{padding:11px 13px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}.suggestion small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.tools{position:absolute;z-index:5;right:12px;top:70px;display:flex;flex-direction:column;gap:7px}.fab{width:41px;height:41px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);font-size:18px;box-shadow:var(--shadow);display:grid;place-items:center}.fab.active{background:var(--accent);color:#052218;border-color:var(--accent)}
+.map-pill{position:absolute;z-index:4;left:12px;top:68px;padding:7px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:9px;box-shadow:var(--shadow);pointer-events:none}.map-pill b{color:var(--accent)}
+.bottom-nav{height:67px;flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 4px max(5px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:10}.nav{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-weight:800}.nav .ico{font-size:18px}.nav.active{color:var(--accent)}
+.panel{position:absolute;z-index:8;left:9px;right:9px;bottom:9px;max-height:min(75%,650px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow);padding:13px;transform:translateY(calc(110% + 18px));transition:transform .27s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}.panel.open{transform:translateY(0)}.grab{height:4px;width:38px;border-radius:5px;background:var(--muted);opacity:.5;margin:0 auto 12px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.panel-title{font-size:16px;font-weight:900}.panel-sub{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.45}.close{border:1px solid var(--line);background:var(--surface2);color:var(--text);width:32px;height:32px;border-radius:10px;font-size:18px;flex:none}
+.section{font-size:9px;letter-spacing:1.2px;color:var(--muted);font-weight:900;margin:15px 0 8px}.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.metric{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:11px}.metric small{display:block;color:var(--muted);font-size:9px}.metric strong{display:block;font-size:17px;margin-top:5px}.metric em{font-style:normal;font-size:9px;color:var(--accent)}
+.hero{padding:14px;border-radius:15px;background:linear-gradient(135deg,var(--surface2),var(--surface3));border:1px solid var(--line);margin-bottom:9px}.kicker{font-size:9px;color:var(--accent);font-weight:900;letter-spacing:1.2px}.hero h2{font-size:21px;margin:5px 0 4px;letter-spacing:-.6px}.hero p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}.chips{display:flex;gap:7px;overflow:auto;padding:2px 0 7px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:8px 11px;border-radius:20px;font-size:10px}.chip.active{background:var(--accent);border-color:var(--accent);color:#062116;font-weight:900}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px}.row small{display:block;color:var(--muted);font-size:9px;margin-top:3px;line-height:1.4}.btn{border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--text);padding:9px 11px;font-size:10px;font-weight:800}.btn.primary{background:var(--accent);border-color:var(--accent);color:#062116}.btnrow{display:flex;gap:7px;margin-top:10px}.btnrow .btn{flex:1}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.theme-btn{border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);padding:10px 4px;font-size:10px;font-weight:800}.theme-btn.selected{border:2px solid var(--accent);padding:9px 3px}.dot{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 6px;border:2px solid #ffffff30}.dot.dark{background:#111f31}.dot.navy{background:#0d2545}.dot.light{background:#f2f5f7;border-color:#9aaab2}
+.poi{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}.poi-ico{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--surface3);flex:none}.poi strong{font-size:11px}.poi small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.poi .dist{margin-left:auto;color:var(--accent);font-size:9px;white-space:nowrap}
+.notice{font-size:10px;color:var(--muted);line-height:1.55;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:9px}.error{color:#ff9a9a}.loading{position:absolute;inset:0;z-index:30;background:var(--bg);display:grid;place-items:center;transition:opacity .35s}.loading.hide{opacity:0;pointer-events:none}.spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:absolute;z-index:20;top:67px;left:50%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:10px;box-shadow:var(--shadow);transition:.2s;max-width:85%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.maplibregl-ctrl-group{border-radius:11px!important;overflow:hidden;box-shadow:var(--shadow)!important}.maplibregl-ctrl button{width:30px!important;height:30px!important}.maplibregl-ctrl-attrib{font-size:8px!important}
+@media(min-width:760px){#app{border-inline:1px solid var(--line)}.topbar{left:22px;right:22px;top:17px}.tools{right:22px;top:78px}.map-pill{left:22px;top:72px}.panel{left:20px;right:auto;width:405px;bottom:17px;max-height:76%}}
+</style>
 </head>
-<body>
+<body data-theme="dark">
 <div id="app">
-  <header>
-    <div><div class="brand">ŞEHİR360<span>.</span></div><div class="sub">TÜRKİYE ŞEHİR ATLASI</div></div>
-    <button class="iconbtn" id="locateBtn" aria-label="Konumumu bul" title="Konumumu bul">◎</button>
-  </header>
-  <main id="mapwrap">
-    <div id="map" aria-label="Türkiye haritası"></div>
-    <div class="topsearch">
-      <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="İl, ilçe veya koordinat ara..." autocomplete="off"></label>
-      <button class="iconbtn" id="filterBtn" aria-label="Katmanlar">☷</button>
-    </div>
-    <div class="maptools">
-      <button class="tool" id="plusBtn" title="Yakınlaştır">＋</button>
-      <button class="tool" id="minusBtn" title="Uzaklaştır">－</button>
-      <button class="tool" id="homeBtn" title="Türkiye geneli">⌂</button>
-      <button class="tool" id="layersBtn" title="Harita türü">▧</button>
-    </div>
-    <div class="maplabel"><b>CANLI HARİTA</b> · OpenStreetMap</div>
-    <section class="sheet" id="sheet">
-      <div class="handle"></div>
-      <div class="sheethead"><div class="sheettitle" id="sheetTitle">Harita katmanları</div><button class="close" id="closeSheet">×</button></div>
-      <div id="sheetBody">
-        <div class="chips" id="layerChips">
-          <button class="chip on" data-layer="standard">Standart</button>
-          <button class="chip" data-layer="satellite">Uydu</button>
-          <button class="chip" data-layer="terrain">Topoğrafik</button>
-        </div>
-        <div class="chips">
-          <button class="chip on" data-overlay="provinces">İl sınırları</button>
-          <button class="chip" data-overlay="places">Önemli yerler</button>
-        </div>
-        <p class="hint">Harita gerçek OpenStreetMap verilerini kullanır. İl sınırları ve yer işaretleri internet üzerinden yüklenir. Harita verilerinin ayrıntısı, seçilen yakınlaştırma seviyesine ve veri sağlayıcısına bağlıdır.</p>
-      </div>
-    </section>
-  </main>
-  <nav class="bottomnav" aria-label="Ana menü">
-    <button class="navitem active" data-tab="map"><span class="ico">⌖</span>Harita</button>
-    <button class="navitem" data-tab="cities"><span class="ico">▤</span>Şehirler</button>
-    <button class="navitem" data-tab="layers"><span class="ico">◫</span>Katmanlar</button>
-    <button class="navitem" data-tab="about"><span class="ico">ⓘ</span>Hakkında</button>
-  </nav>
-  <div class="loading" id="loading"><div style="text-align:center"><div class="spinner"></div><b>ŞEHİR360 yükleniyor</b><div style="font-size:11px;color:#9aabb7;margin-top:5px">Türkiye haritası hazırlanıyor...</div></div></div>
+<header><div><div class="brand">ŞEHİR360<em>.</em></div><div class="eyebrow">TÜRKİYE DİJİTAL ŞEHİR ATLASI</div></div><div style="display:flex;gap:8px"><button class="icon-btn" id="themeQuick" title="Tema">◐</button><button class="icon-btn" id="myLocation" title="Konumum">◎</button></div></header>
+<main>
+<div id="map"></div>
+<div class="topbar"><label class="search"><span>⌕</span><input id="search" placeholder="İl, ilçe, mahalle veya yer ara..." autocomplete="off"><button id="clearSearch" style="display:none;border:0;background:none;color:var(--muted)">×</button></label><button class="icon-btn" id="openLayers">☷</button><div class="search-results" id="suggestions"></div></div>
+<div class="map-pill"><b>●</b> ETKİLEŞİMLİ TÜRKİYE HARİTASI <span id="zoomLabel">· 5.8x</span></div>
+<div class="tools"><button class="fab" id="zoomIn">＋</button><button class="fab" id="zoomOut">－</button><button class="fab" id="home">⌂</button><button class="fab" id="toggle3d" title="3D arazi">3D</button></div>
+<div class="toast" id="toast"></div>
+<section class="panel" id="panel"><div class="grab"></div><div class="panel-head"><div><div class="panel-title" id="panelTitle">ŞEHİR360</div><div class="panel-sub" id="panelSub">Türkiye'yi keşfet</div></div><button class="close" id="closePanel">×</button></div><div id="panelContent"></div></section>
+</main>
+<nav class="bottom-nav">
+<button class="nav active" data-page="map"><span class="ico">⌖</span>HARİTA</button>
+<button class="nav" data-page="cities"><span class="ico">▤</span>ŞEHİRLER</button>
+<button class="nav" data-page="compare"><span class="ico">⇄</span>KARŞILAŞTIR</button>
+<button class="nav" data-page="layers"><span class="ico">◫</span>KATMANLAR</button>
+<button class="nav" data-page="more"><span class="ico">•••</span>MODÜLLER</button>
+</nav>
+<div class="loading" id="loading"><div style="text-align:center"><div class="spinner"></div><b>ŞEHİR360 hazırlanıyor</b><div style="font-size:10px;color:var(--muted);margin-top:5px">Harita ve coğrafi katmanlar yükleniyor...</div></div></div>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-(() => {
-  const TURKEY_BOUNDS = L.latLngBounds([35.7,25.5],[42.2,45.0]);
-  const map = L.map('map',{zoomControl:false,preferCanvas:true,minZoom:5,maxZoom:19,zoomSnap:.25}).setView([39.0,35.0],6);
-  const baseLayers = {
-    standard:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}),
-    satellite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
-    terrain:L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap contributors'})
-  };
-  let currentBase='standard';baseLayers.standard.addTo(map);
-  let provinceLayer=null, placesLayer=null, provinceVisible=true, placesVisible=false;
-  const $=id=>document.getElementById(id), sheet=$('sheet');
-  const openSheet=(title)=>{$('sheetTitle').textContent=title;sheet.classList.add('open')};
-  const closeSheet=()=>sheet.classList.remove('open');
-  $('closeSheet').onclick=closeSheet;
-  $('filterBtn').onclick=()=>openSheet('Harita katmanları');
-  $('layersBtn').onclick=()=>openSheet('Harita katmanları');
-  $('plusBtn').onclick=()=>map.zoomIn();$('minusBtn').onclick=()=>map.zoomOut();
-  $('homeBtn').onclick=()=>map.fitBounds(TURKEY_BOUNDS,{padding:[20,20]});
-  $('locateBtn').onclick=()=>{if(!navigator.geolocation){alert('Cihaz konum desteği bulunamadı.');return;}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],15);L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('Konumunuz').openPopup();},()=>alert('Konum alınamadı. Tarayıcı konum iznini kontrol edin.'),{enableHighAccuracy:true,timeout:10000});};
-  document.querySelectorAll('[data-layer]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('on',b===btn));
-    const name=btn.dataset.layer;if(name===currentBase)return;
-    map.removeLayer(baseLayers[currentBase]);currentBase=name;baseLayers[name].addTo(map);
-  }));
-  document.querySelectorAll('[data-overlay]').forEach(btn=>btn.addEventListener('click',async()=>{
-    const kind=btn.dataset.overlay;
-    if(kind==='provinces'){provinceVisible=!provinceVisible;btn.classList.toggle('on',provinceVisible);if(provinceVisible){if(provinceLayer)provinceLayer.addTo(map);else await loadProvinces();}else if(provinceLayer)map.removeLayer(provinceLayer);}
-    if(kind==='places'){placesVisible=!placesVisible;btn.classList.toggle('on',placesVisible);if(placesVisible){if(placesLayer)placesLayer.addTo(map);else await loadPlaces();}else if(placesLayer)map.removeLayer(placesLayer);}
-  }));
-  async function loadProvinces(){
-    try{
-      const urls=[
-        'https://raw.githubusercontent.com/alpers/Turkey-Maps-GeoJSON/master/geojson/turkey_provinces.geojson',
-        'https://raw.githubusercontent.com/ozanerturk/cityjson/master/city.json'
-      ];
-      let data=null;
-      for(const url of urls){try{const r=await fetch(url);if(r.ok){const j=await r.json();if(j.features){data=j;break;}}}catch(e){}}
-      if(!data){console.warn('İl sınırları kaynağına erişilemedi.');return;}
-      provinceLayer=L.geoJSON(data,{style:()=>({color:'#427a63',weight:1.15,opacity:.9,fillColor:'#8fc5a5',fillOpacity:.035}),onEachFeature:(feature,layer)=>{
-        const props=feature.properties||{};const name=props.name||props.NAME_1||props.il_adi||props.province||'İl';
-        layer.bindPopup('<div class="popup-title">'+escapeHtml(name)+'</div><div class="popup-sub">Türkiye · İl sınırı</div>');
-        layer.on({mouseover:e=>e.target.setStyle({weight:2.5,color:'#1e6045',fillOpacity:.12}),mouseout:e=>provinceLayer.resetStyle(e.target)});
-      }}).addTo(map);
-    }catch(e){console.warn('İl sınırları yüklenemedi',e);}
-  }
-  async function loadPlaces(){
-    // Overpass API: yakınlaştırılmış Türkiye görünümünde önemli yerler. İstek kullanıcı katmanı açınca yapılır.
-    try{
-      const query='[out:json][timeout:25];(node["place"~"city|town|village"](35.7,25.5,42.2,45.0););out body;';
-      const response=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));
-      if(!response.ok)throw new Error('Veri servisi yanıt vermedi');
-      const json=await response.json();
-      const markers=json.elements.filter(x=>x.lat&&x.lon).map(x=>L.circleMarker([x.lat,x.lon],{radius:x.tags.place==='city'?5:3,color:'#fff',weight:1,fillColor:'#267b59',fillOpacity:.9}).bindPopup('<b>'+escapeHtml(x.tags.name||'Yerleşim yeri')+'</b><br><small>'+escapeHtml(x.tags.place||'Yerleşim')+'</small>'));
-      placesLayer=L.layerGroup(markers).addTo(map);
-    }catch(e){alert('Yerleşim noktaları şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.');}
-  }
-  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  const search=$('searchInput');let searchTimer;
-  search.addEventListener('keydown',e=>{if(e.key==='Enter')searchPlace();});
-  async function searchPlace(){
-    const q=search.value.trim();if(!q)return;
-    try{
-      const url='https://nominatim.openstreetmap.org/search?format=jsonv2&country=Türkiye&limit=5&q='+encodeURIComponent(q);
-      const r=await fetch(url,{headers:{'Accept-Language':'tr'}});const results=await r.json();
-      if(!results.length){alert('Aradığınız yer bulunamadı.');return;}
-      const p=results[0],bounds=p.boundingbox;
-      if(bounds)map.fitBounds([[+bounds[0],+bounds[2]],[+bounds[1],+bounds[3]]],{padding:[35,35],maxZoom:15});
-      else map.setView([+p.lat,+p.lon],14);
-      L.marker([+p.lat,+p.lon]).addTo(map).bindPopup('<div class="popup-title">'+escapeHtml(p.name||q)+'</div><div class="popup-sub">'+escapeHtml(p.display_name)+'</div>').openPopup();
-      closeSheet();
-    }catch(e){alert('Arama servisine ulaşılamadı. İnternet bağlantınızı kontrol edin.');}
-  }
-  document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-    const tab=btn.dataset.tab;
-    if(tab==='map'){closeSheet();map.fitBounds(TURKEY_BOUNDS,{padding:[20,20]});}
-    if(tab==='layers')openSheet('Harita katmanları');
-    if(tab==='cities')openSheet('Şehir arama');
-    if(tab==='about'){openSheet('ŞEHİR360 hakkında');$('sheetBody').innerHTML='<p class="hint">ŞEHİR360, Türkiye’nin şehirlerini harita ve açık coğrafi veriler üzerinden keşfetmek için geliştirilen dijital şehir atlasıdır.</p><p class="hint">Harita © OpenStreetMap katkıcıları. Uydu görünümü Esri tarafından sağlanır. Verilerin doğruluğu ve güncelliği ilgili sağlayıcıya bağlıdır.</p>';}
-    if(tab==='cities'){$('sheetBody').innerHTML='<label class="searchbox" style="height:44px"><span>⌕</span><input id="citySearch" placeholder="Şehir veya ilçe ara..."></label><p class="hint">Örnek: İstanbul, Anamur, Gaziantep, İzmir. Aramayı üstteki arama alanından da yapabilirsin.</p>';const input=$('citySearch');input.focus();input.addEventListener('keydown',e=>{if(e.key==='Enter'){search.value=input.value;searchPlace();}});}
-  }));
-  map.on('click',e=>{const {lat,lng}=e.latlng;L.popup().setLatLng(e.latlng).setContent('<div class="popup-title">Harita noktası</div><div class="popup-sub">'+lat.toFixed(5)+', '+lng.toFixed(5)+'</div>').openOn(map);});
-  map.fitBounds(TURKEY_BOUNDS,{padding:[12,12]});
-  loadProvinces();
-  setTimeout(()=>$('loading').classList.add('hide'),900);
+(()=>{'use strict';
+const $=id=>document.getElementById(id), panel=$('panel'),body=$('panelContent');
+const bounds=[[25.5,35.7],[45.0,42.2]], center=[35.2,39.0];
+const cityList=[
+['Adana',35.3213,37.0000],['Adıyaman',38.2763,37.7648],['Afyonkarahisar',30.5387,38.7569],['Ağrı',43.0514,39.7191],['Amasya',35.8330,40.6539],['Ankara',32.8597,39.9334],['Antalya',30.7133,36.8969],['Artvin',41.8183,41.1828],['Aydın',27.8456,37.8560],['Balıkesir',27.8860,39.6484],['Bilecik',29.9793,40.0567],['Bingöl',40.4983,38.8854],['Bitlis',42.1095,38.4006],['Bolu',31.6082,40.7350],['Burdur',30.0665,37.7203],['Bursa',29.0609,40.1885],['Çanakkale',26.4142,40.1553],['Çankırı',33.6134,40.6013],['Çorum',34.9537,40.5506],['Denizli',29.0864,37.7765],['Diyarbakır',40.2172,37.9144],['Edirne',26.5557,41.6771],['Elazığ',39.2225,38.6810],['Erzincan',39.4928,39.7500],['Erzurum',41.2769,39.9043],['Eskişehir',30.5206,39.7667],['Gaziantep',37.3833,37.0662],['Giresun',38.3895,40.9128],['Gümüşhane',39.4814,40.4603],['Hakkâri',43.7408,37.5744],['Hatay',36.1613,36.2021],['Isparta',30.5566,37.7648],['Mersin',34.6333,36.8000],['İstanbul',28.9784,41.0082],['İzmir',27.1428,38.4237],['Kars',43.0975,40.6013],['Kastamonu',33.7753,41.3766],['Kayseri',35.4955,38.7205],['Kırklareli',27.2252,41.7351],['Kırşehir',34.1639,39.1458],['Kocaeli',29.9408,40.7654],['Konya',32.4846,37.8746],['Kütahya',29.9833,39.4167],['Malatya',38.3095,38.3552],['Manisa',27.4265,38.6191],['Kahramanmaraş',36.9269,37.5753],['Mardin',40.7436,37.3129],['Muğla',28.3636,37.2153],['Muş',41.4910,38.9462],['Nevşehir',34.7239,38.6244],['Niğde',34.6814,37.9698],['Ordu',37.8797,40.9862],['Rize',40.5219,41.0255],['Sakarya',30.4033,40.7569],['Samsun',36.3361,41.2867],['Siirt',41.9400,37.9333],['Sinop',35.1531,42.0268],['Sivas',37.0161,39.7477],['Tekirdağ',27.5117,40.9780],['Tokat',36.5544,40.3167],['Trabzon',39.7168,41.0027],['Tunceli',39.5482,39.1079],['Şanlıurfa',38.7955,37.1674],['Uşak',29.4058,38.6823],['Van',43.3832,38.5012],['Yozgat',34.8044,39.8181],['Zonguldak',31.7987,41.4564],['Aksaray',34.0254,38.3687],['Bayburt',40.2280,40.2552],['Karaman',33.2150,37.1811],['Kırıkkale',33.5153,39.8468],['Batman',41.1322,37.8812],['Şırnak',42.4918,37.5164],['Bartın',32.3375,41.6344],['Ardahan',42.7022,41.1105],['Iğdır',44.0449,39.9237],['Yalova',29.2769,40.6500],['Karabük',32.6234,41.2061],['Kilis',37.1212,36.7184],['Osmaniye',36.2478,37.0742],['Düzce',31.1629,40.8438]
+];
+const tileTemplates={dark:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',light:'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',navy:'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'};
+let theme=localStorage.getItem('s360-theme')||'dark',map,activeLayer='standard',is3d=false,provinceAdded=false,heatAdded=false,earthquakeAdded=false,tourismAdded=false,selectedMarker=null,selectedArea=null,compareA=null,compareB=null;
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)};
+function openPanel(title,sub=''){ $('panelTitle').textContent=title;$('panelSub').textContent=sub;panel.classList.add('open')}
+function closePanel(){panel.classList.remove('open')}
+$('closePanel').onclick=closePanel;
+function setTheme(t){theme=t;document.body.dataset.theme=t;localStorage.setItem('s360-theme',t);const style=tileTemplates[t]||tileTemplates.dark;if(map){map.setStyle(style);map.once('style.load',()=>{addTerrainSource();if(provinceAdded)loadProvinceBoundaries();if(is3d){map.setTerrain({source:'s360-dem',exaggeration:1.25});}});}renderThemeButtons();}
+function renderThemeButtons(){document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('selected',b.dataset.theme===theme));}
+map=new maplibregl.Map({container:'map',style:tileTemplates[theme]||tileTemplates.dark,center,zoom:5.8,minZoom:4,maxZoom:18,attributionControl:true,dragRotate:true,pitchWithRotate:true, maxPitch:75});
+map.addControl(new maplibregl.NavigationControl({showCompass:true,showZoom:false,visualizePitch:true}),'bottom-right');
+map.on('load',()=>{$('loading').classList.add('hide');addTerrainSource();loadProvinceBoundaries();});
+map.on('zoomend',()=>$('zoomLabel').textContent='· '+map.getZoom().toFixed(1)+'x');
+map.on('error',e=>console.warn('Map error',e.error||e));
+function addTerrainSource(){if(!map.getSource('s360-dem'))map.addSource('s360-dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'Terrain tiles © AWS Terrain Tiles'});}
+function set3d(on){is3d=on;if(on){if(!map.getSource('s360-dem'))addTerrainSource();map.setTerrain({source:'s360-dem',exaggeration:1.25});map.easeTo({pitch:58,bearing:-18,duration:850});$('toggle3d').classList.add('active');toast('3D arazi görünümü açıldı');}else{map.setTerrain(null);map.easeTo({pitch:0,bearing:0,duration:650});$('toggle3d').classList.remove('active');toast('2D harita görünümüne dönüldü');}}
+$('toggle3d').onclick=()=>set3d(!is3d);
+function addSatellite(){if(!map.getSource('s360-satellite'))map.addSource('s360-satellite',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri'});if(!map.getLayer('s360-satellite-layer'))map.addLayer({id:'s360-satellite-layer',type:'raster',source:'s360-satellite',layout:{visibility:'none'}});}
+function setBase(type){activeLayer=type;if(type==='satellite'){addSatellite();map.setLayoutProperty('s360-satellite-layer','visibility','visible');const layers=map.getStyle().layers||[];layers.filter(l=>l.type==='background'||(l.type==='raster'&&l.id!=='s360-satellite-layer')).forEach(l=>{try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}});}else{if(map.getLayer('s360-satellite-layer'))map.setLayoutProperty('s360-satellite-layer','visibility','none');(map.getStyle().layers||[]).forEach(l=>{if(l.type==='background'||l.type==='raster'){try{map.setLayoutProperty(l.id,'visibility','visible')}catch(e){}}});}renderLayers();}
+async function loadProvinceBoundaries(){try{const r=await fetch('https://raw.githubusercontent.com/alpers/Turkey-Maps-GeoJSON/master/geojson/turkey_provinces.geojson');if(!r.ok)throw 0;const data=await r.json();if(!data.features)throw 0;if(map.getSource('s360-provinces'))map.removeSource('s360-provinces');map.addSource('s360-provinces',{type:'geojson',data});map.addLayer({id:'s360-province-fill',type:'fill',source:'s360-provinces',paint:{'fill-color':'#73d6b1','fill-opacity':.025}});map.addLayer({id:'s360-province-line',type:'line',source:'s360-provinces',paint:{'line-color':'#6bc9a7','line-width':['interpolate',['linear'],['zoom'],4,.5,8,1.4,12,2],'line-opacity':.8}});provinceAdded=true;toast('81 il sınırı haritaya eklendi');}catch(e){console.warn('Province GeoJSON unavailable',e);toast('İl sınırı katmanı şu an yüklenemedi');}}
+function toggleProvince(){if(!map.getLayer('s360-province-line')){toast('İl sınırı verisi yükleniyor veya erişilemiyor');return;}const vis=map.getLayoutProperty('s360-province-line','visibility')==='none'?'visible':'none';['s360-province-line','s360-province-fill'].forEach(id=>map.setLayoutProperty(id,'visibility',vis));renderLayers();}
+function removeDataLayer(prefix){['heat','tourism','earthquakes'].forEach(k=>{if(k===prefix){const ids=[`s360-${k}-circles`,`s360-${k}-heat`,`s360-${k}-points`];ids.forEach(id=>{if(map.getLayer(id))map.removeLayer(id)});if(map.getSource(`s360-${k}`))map.removeSource(`s360-${k}`);}});}
+async function overpass(query){const url='https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query);const r=await fetch(url);if(!r.ok)throw new Error('Overpass API '+r.status);return r.json();}
+function featureCollection(elements){return {type:'FeatureCollection',features:elements.map(x=>{const p=x.center||x;if(!p.lat||!p.lon)return null;return {type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},properties:x.tags||{}}}).filter(Boolean)};}
+async function loadHeat(){toast('Yerleşim yoğunluğu verisi alınıyor...');try{const b=map.getBounds(),q=`[out:json][timeout:25];(node["place"~"city|town|village|suburb|neighbourhood"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()});node["amenity"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}););out body;`;const j=await overpass(q);const fc=featureCollection(j.elements);removeDataLayer('heat');map.addSource('s360-heat',{type:'geojson',data:fc});map.addLayer({id:'s360-heat-heat',type:'heatmap',source:'s360-heat',maxzoom:15,paint:{'heatmap-weight':1,'heatmap-intensity':['interpolate',['linear'],['zoom'],5,.5,12,2.2],'heatmap-radius':['interpolate',['linear'],['zoom'],5,8,12,28],'heatmap-opacity':.8,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(34,48,71,0)',.2,'#3c9d9a',.45,'#a4cb67',.7,'#f0a34b',1,'#dc4e4e']}});heatAdded=true;toast(fc.features.length+' açık harita noktası yoğunluk katmanına eklendi');renderLayers();}catch(e){toast('Yoğunluk verisi şu anda alınamadı');}}
+async function loadTourism(){toast('Turizm noktaları aranıyor...');try{const b=map.getBounds(),q=`[out:json][timeout:25];(node["tourism"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()});way["tourism"](${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}););out center tags 500;`;const j=await overpass(q);const fc=featureCollection(j.elements);removeDataLayer('tourism');map.addSource('s360-tourism',{type:'geojson',data:fc});map.addLayer({id:'s360-tourism-points',type:'circle',source:'s360-tourism',paint:{'circle-radius':6,'circle-color':'#f4b95e','circle-stroke-color':'#fff','circle-stroke-width':1.2}});tourismAdded=true;toast(fc.features.length+' turizm noktası bulundu');renderLayers();}catch(e){toast('Turizm noktaları yüklenemedi');}}
+async function loadEarthquakes(){toast('Son 30 günün deprem verileri alınıyor...');try{const url='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_month.geojson';const r=await fetch(url);if(!r.ok)throw 0;const j=await r.json();const feats=j.features.filter(f=>{const [lon,lat]=f.geometry.coordinates;return lon>=25&&lon<=46&&lat>=35&&lat<=43;}).map(f=>({type:'Feature',geometry:f.geometry,properties:{mag:f.properties.mag,place:f.properties.place,time:f.properties.time,url:f.properties.url}}));removeDataLayer('earthquakes');map.addSource('s360-earthquakes',{type:'geojson',data:{type:'FeatureCollection',features:feats}});map.addLayer({id:'s360-earthquakes-circles',type:'circle',source:'s360-earthquakes',paint:{'circle-radius':['interpolate',['linear'],['get','mag'],1,4,3,7,5,12,7,19],'circle-color':['interpolate',['linear'],['get','mag'],1,'#76c893',3,'#f5c451',5,'#f08b4e',7,'#dc4e4e'],'circle-opacity':.82,'circle-stroke-color':'#fff','circle-stroke-width':1}});earthquakeAdded=true;toast('Türkiye çevresinde '+feats.length+' deprem kaydı gösteriliyor');renderLayers();}catch(e){toast('USGS deprem servisine ulaşılamadı');}}
+map.on('click',e=>{
+ const visibleLayers=['s360-province-fill','s360-tourism-points','s360-earthquakes-circles'].filter(id=>map.getLayer(id));
+ const features=visibleLayers.length?map.queryRenderedFeatures(e.point,{layers:visibleLayers}):[];
+ if(features.length){
+  const f=features[0],p=f.properties||{};
+  if(f.layer.id==='s360-tourism-points'){new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>${esc(p.name||p.tourism||'Turizm noktası')}</b><br><small>${esc(p.tourism||'Turizm')}</small>`).addTo(map);return;}
+  if(f.layer.id==='s360-earthquakes-circles'){new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>M ${Number(p.mag).toFixed(1)} deprem</b><br>${esc(p.place||'Konum bilgisi yok')}<br><small>${new Date(+p.time).toLocaleString('tr-TR')}</small><br><a href="${esc(p.url)}" target="_blank" rel="noopener">USGS kaydını aç</a>`).addTo(map);return;}
+  const name=p.name||p.NAME_1||p.il_adi||p.province||'';showLocation([e.lngLat.lng,e.lngLat.lat],name);return;
+ }
+ showLocation([e.lngLat.lng,e.lngLat.lat]);
+});
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function distKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]),v=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(v));}
+async function showLocation(lnglat,clicked=''){openPanel('Konum bilgisi','Seçilen noktanın coğrafi bilgileri');body.innerHTML='<div class="hero"><div class="kicker">SEÇİLEN KONUM</div><h2>Bilgiler yükleniyor...</h2><p>Adres ve yakın çevre verileri aranıyor.</p></div>';if(selectedMarker)selectedMarker.remove();selectedMarker=new maplibregl.Marker({color:'#26a477'}).setLngLat(lnglat).addTo(map);
+const [lon,lat]=lnglat;const rev=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`;const q=`[out:json][timeout:20];(node(around:700,${lat},${lon})[amenity];way(around:700,${lat},${lon})[amenity];node(around:700,${lat},${lon})[shop];way(around:700,${lat},${lon})[shop];node(around:700,${lat},${lon})[tourism];way(around:700,${lat},${lon})[tourism];);out center tags 35;`;
+const [ar,pr]=await Promise.all([fetch(rev,{headers:{'Accept-Language':'tr'}}).then(r=>r.ok?r.json():null).catch(()=>null),overpass(q).catch(()=>null)]);const addr=ar?.address||{},display=ar?.display_name||'Adres bilgisi bulunamadı',city=addr.province||addr.city||addr.state||'',district=addr.city_district||addr.town||addr.county||addr.suburb||'',els=pr?.elements||[];
+const items=els.map(x=>{const p=x.center||x;if(!p.lat||!p.lon)return null;return {name:x.tags?.name||x.tags?.brand||x.tags?.amenity||x.tags?.shop||x.tags?.tourism||'Harita noktası',type:x.tags?.amenity||x.tags?.shop||x.tags?.tourism||'Yer',d:distKm([lon,lat],[p.lon,p.lat])};}).filter(Boolean).sort((a,b)=>a.d-b.d).slice(0,10);
+body.innerHTML=`<div class="hero"><div class="kicker">SEÇİLEN KONUM ${city?'· '+esc(city.toLocaleUpperCase('tr-TR')):''}</div><h2>${esc(clicked||district||city||'Harita noktası')}</h2><p>${esc(display)}</p><p style="margin-top:7px">Enlem ${lat.toFixed(5)} · Boylam ${lon.toFixed(5)}</p></div><div class="grid2"><div class="metric"><small>YAKIN ÇEVRE KAYDI</small><strong>${items.length}</strong><em>OSM sonuçları</em></div><div class="metric"><small>ARAMA YARIÇAPI</small><strong>700 m</strong><em>Yakın çevre</em></div></div><div class="section">YAKIN ÇEVREDEKİ YERLER</div>${items.length?items.map(x=>`<div class="poi"><div class="poi-ico">⌖</div><div><strong>${esc(x.name)}</strong><small>${esc(x.type)}</small></div><div class="dist">${x.d<1?Math.round(x.d*1000)+' m':x.d.toFixed(1)+' km'}</div></div>`).join(''):'<p class="panel-sub">Bu noktada listelenebilir yakın çevre kaydı bulunamadı. Haritayı yakınlaştırıp tekrar deneyebilirsin.</p>'}<div class="btnrow"><button class="btn primary" id="saveLoc">Konumu kaydet</button><button class="btn" id="copyLoc">Koordinatı kopyala</button></div><div class="notice">Bilgiler OpenStreetMap katkıcılarından alınır. Eksik veya güncel olmayan kayıtlar olabilir.</div>`;
+$('saveLoc').onclick=()=>{let a=JSON.parse(localStorage.getItem('s360-saved')||'[]');a.unshift({name:clicked||district||city||'Harita noktası',display,lat,lon});localStorage.setItem('s360-saved',JSON.stringify(a.slice(0,40)));toast('Konum bu cihaza kaydedildi');};$('copyLoc').onclick=()=>navigator.clipboard?.writeText(`${lat}, ${lon}`).then(()=>toast('Koordinat kopyalandı')).catch(()=>toast('Kopyalama desteklenmiyor'));
+}
+function renderLayers(){if(!map)return;openPanel('Harita katmanları','Veri katmanlarını açıp kapat');body.innerHTML=`<div class="section">HARİTA GÖRÜNÜMÜ</div><div class="chips"><button class="chip ${activeLayer==='standard'?'active':''}" data-base="standard">Standart</button><button class="chip ${activeLayer==='satellite'?'active':''}" data-base="satellite">Uydu</button></div><div class="section">COĞRAFİ KATMANLAR</div><div class="row"><span>İl sınırları<small>81 ilin idari sınırları · GeoJSON</small></span><button class="chip ${provinceAdded?'active':''}" id="provBtn">Göster / gizle</button></div><div class="row"><span>Yerleşim yoğunluğu<small>Görünen alandaki açık harita noktaları</small></span><button class="chip ${heatAdded?'active':''}" id="heatBtn">Yükle</button></div><div class="row"><span>Turizm noktaları<small>Müze, çekim noktası ve turistik yerler</small></span><button class="chip ${tourismAdded?'active':''}" id="tourBtn">Yükle</button></div><div class="row"><span>Depremler · son 30 gün<small>USGS küresel deprem akışından Türkiye filtresi</small></span><button class="chip ${earthquakeAdded?'active':''}" id="quakeBtn">Yükle</button></div><div class="notice">Isı haritası, turizm ve deprem katmanları internetten veri çeker. Açık veri servislerinin hız ve kullanım limitleri geçerlidir.</div>`;
+body.querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{if(b.dataset.base==='satellite')setBase('satellite');else setBase('standard');});$('provBtn').onclick=toggleProvince;$('heatBtn').onclick=()=>heatAdded?(removeDataLayer('heat'),heatAdded=false,renderLayers()):loadHeat();$('tourBtn').onclick=()=>tourismAdded?(removeDataLayer('tourism'),tourismAdded=false,renderLayers()):loadTourism();$('quakeBtn').onclick=()=>earthquakeAdded?(removeDataLayer('earthquakes'),earthquakeAdded=false,renderLayers()):loadEarthquakes();}
+function showThemes(){openPanel('Görünüm teması','Uygulama renklerini seç');body.innerHTML=`<div class="theme-grid"><button class="theme-btn" data-theme="dark"><span class="dot dark"></span>Koyu mod</button><button class="theme-btn" data-theme="navy"><span class="dot navy"></span>Lacivert mod</button><button class="theme-btn" data-theme="light"><span class="dot light"></span>Açık mod</button></div><div class="notice">Tema tercihin bu cihazda saklanır. Harita stili de seçtiğin temaya göre değişir.</div>`;body.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.theme);showThemes();});renderThemeButtons();}
+$('themeQuick').onclick=showThemes;$('openLayers').onclick=renderLayers;
+function cityPage(name,coords){openPanel(name+' · Şehir sayfası','Coğrafi profil ve açık veri kaynakları');body.innerHTML=`<div class="hero"><div class="kicker">ŞEHİR PROFİLİ</div><h2>${esc(name)}</h2><p>Türkiye şehir atlasında ${esc(name)} ilini keşfet. Harita konumu ve açık coğrafi veriler yüklenebilir.</p></div><div class="grid2"><div class="metric"><small>ENLEM</small><strong>${coords[1].toFixed(3)}°</strong><em>Kuzey</em></div><div class="metric"><small>BOYLAM</small><strong>${coords[0].toFixed(3)}°</strong><em>Doğu</em></div></div><div class="section">ŞEHİR KEŞFİ</div><div class="row"><span>İlçe ve mahalleler<small>Harita üzerinde arayarak görüntüle</small></span><span>⌖</span></div><div class="row"><span>Turizm ve kültür<small>OpenStreetMap turizm kayıtları</small></span><span>◇</span></div><div class="row"><span>Ekonomi ve nüfus<small>Resmî istatistik kaynakları</small></span><span>▥</span></div><div class="btnrow"><button class="btn primary" id="showCityMap">Haritada göster</button><button class="btn" id="cityTourism">Turizm noktaları</button></div><div class="section">RESMÎ VERİ KAYNAKLARI</div><div class="row"><span>TÜİK Veri Portalı<small>Nüfus, göç ve bölgesel istatistikler</small></span><a href="https://data.tuik.gov.tr/" target="_blank" rel="noopener">Aç ↗</a></div><div class="row"><span>Coğrafi bilgi / harita<small>Harita Genel Müdürlüğü</small></span><a href="https://www.harita.gov.tr/" target="_blank" rel="noopener">Aç ↗</a></div><div class="notice">Nüfus ve ekonomik göstergeler için doğrulanmış, tarihli veri kaynağı bağlanmadan sayı gösterilmez. Bu sürüm tahminî istatistik üretmez.</div>`;$('showCityMap').onclick=()=>{closePanel();searchPlaces(name,true);};$('cityTourism').onclick=()=>{map.flyTo({center:coords,zoom:10});loadTourism();};}
+function citiesPage(){openPanel('81 il · Şehir rehberi','Bir şehir seçerek haritada keşfet');body.innerHTML=`<input id="cityFilter" placeholder="Şehir ara..." style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);outline:none"><div id="cityRows" style="margin-top:8px">${cityList.map((c,i)=>`<div class="row city-row" data-city="${i}" style="cursor:pointer"><span>${String(i+1).padStart(2,'0')} · ${esc(c[0])}<small>Türkiye · Şehir profili</small></span><span style="color:var(--accent)">›</span></div>`).join('')}</div>`;$('cityFilter').oninput=e=>document.querySelectorAll('.city-row').forEach(r=>r.style.display=cityList[+r.dataset.city][0].toLocaleLowerCase('tr').includes(e.target.value.toLocaleLowerCase('tr'))?'flex':'none');body.querySelectorAll('.city-row').forEach(r=>r.onclick=()=>{const c=cityList[+r.dataset.city];map.flyTo({center:[c[1],c[2]],zoom:8,duration:900});cityPage(c[0],[c[1],c[2]]);});}
+function comparePage(){openPanel('Şehir karşılaştırma','İki şehri coğrafi olarak karşılaştır');body.innerHTML=`<div class="section">BİRİNCİ ŞEHİR</div><select id="cityA" style="width:100%;padding:12px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);color:var(--text)">${cityList.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select><div class="section">İKİNCİ ŞEHİR</div><select id="cityB" style="width:100%;padding:12px;border-radius:11px;background:var(--surface2);border:1px solid var(--line);color:var(--text)">${cityList.map((c,i)=>`<option ${c[0]==='Mersin'?'selected':''}>${esc(c[0])}</option>`).join('')}</select><div class="btnrow"><button class="btn primary" id="runCompare">Karşılaştır</button></div><div id="compareResult"></div><div class="notice">Bu sürüm şehir merkezlerinin koordinatlarını ve kuş uçuşu mesafeyi karşılaştırır. Nüfus, yüzölçümü ve ekonomi değerleri resmî ve tarihli veriyle entegre edildiğinde eklenecek.</div>`;$('runCompare').onclick=()=>{const a=cityList.find(c=>c[0]===$('cityA').value),b=cityList.find(c=>c[0]===$('cityB').value),d=distKm([a[1],a[2]],[b[1],b[2]]);$('compareResult').innerHTML=`<div class="grid2" style="margin-top:12px"><div class="metric"><small>${esc(a[0].toLocaleUpperCase('tr'))}</small><strong>${a[2].toFixed(3)}°</strong><em>${a[1].toFixed(3)}° boylam</em></div><div class="metric"><small>${esc(b[0].toLocaleUpperCase('tr'))}</small><strong>${b[2].toFixed(3)}°</strong><em>${b[1].toFixed(3)}° boylam</em></div></div><div class="hero" style="margin-top:9px"><div class="kicker">KUŞ UÇUŞU MESAFE</div><h2>${Math.round(d).toLocaleString('tr-TR')} km</h2><p>${esc(a[0])} ile ${esc(b[0])} şehir merkezleri arasındaki yaklaşık coğrafi mesafe.</p></div><button class="btn primary" id="compareMap" style="width:100%">İkisini haritada göster</button>`;$('compareMap').onclick=()=>{const mid=[(a[1]+b[1])/2,(a[2]+b[2])/2];map.fitBounds([[Math.min(a[2],b[2]),Math.min(a[1],b[1])],[Math.max(a[2],b[2]),Math.max(a[1],b[1])]],{padding:55});closePanel();};};}
+function modulesPage(){openPanel('Şehir modülleri','ŞEHİR360 keşif araçları');body.innerHTML=`<div class="hero"><div class="kicker">ŞEHİR360 ATLAS</div><h2>Şehri verilerle keşfet.</h2><p>Harita katmanları, afet bilgileri, turizm ve şehir karşılaştırma araçları tek yerde.</p></div><div class="row"><span><b>Deprem ve afet</b><small>Son 30 gün · USGS deprem akışı</small></span><button class="chip" id="mQuake">Aç</button></div><div class="row"><span><b>Turizm ve gezi</b><small>OSM turizm noktaları ve ziyaret alanları</small></span><button class="chip" id="mTour">Aç</button></div><div class="row"><span><b>Ekonomi ve nüfus</b><small>TÜİK resmî veri portalına erişim</small></span><a href="https://data.tuik.gov.tr/" target="_blank" rel="noopener">Aç ↗</a></div><div class="row"><span><b>Şehir karşılaştırma</b><small>Merkez koordinatları ve mesafe analizi</small></span><button class="chip" id="mCompare">Aç</button></div><div class="row"><span><b>3D arazi</b><small>Sayısal yükselti modeli üzerinden arazi</small></span><button class="chip" id="m3d">Aç</button></div><div class="notice">Deprem modülü USGS'nin küresel aylık akışını Türkiye sınırlarına göre süzer; AFAD'ın resmî uyarı sistemi yerine geçmez. Acil durumlarda resmî kurum duyurularını takip edin.</div>`;$('mQuake').onclick=loadEarthquakes;$('mTour').onclick=loadTourism;$('mCompare').onclick=comparePage;$('m3d').onclick=()=>{set3d(!is3d);};}
+function distKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]),v=Math.sin(dLat/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(v));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function setNav(page){document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{const p=b.dataset.page;setNav(p);if(p==='map'){closePanel();map.fitBounds(bounds,{padding:20});}if(p==='cities')citiesPage();if(p==='compare')comparePage();if(p==='layers')renderLayers();if(p==='more')modulesPage();});
+$('zoomIn').onclick=()=>map.zoomIn();$('zoomOut').onclick=()=>map.zoomOut();$('home').onclick=()=>{map.fitBounds(bounds,{padding:20});closePanel();};
+$('myLocation').onclick=()=>{if(!navigator.geolocation){toast('Konum desteği yok');return;}toast('Konum alınıyor...');navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.longitude,p.coords.latitude];map.flyTo({center:c,zoom:14});showLocation(c,'Konumunuz');},()=>toast('Konum izni alınamadı'),{enableHighAccuracy:true,timeout:12000});};
+const input=$('search'),suggest=$('suggestions');let searchTimer;
+$('clearSearch').onclick=()=>{input.value='';suggest.classList.remove('show');$('clearSearch').style.display='none';};
+input.addEventListener('input',()=>{clearTimeout(searchTimer);$('clearSearch').style.display=input.value?'block':'none';if(input.value.trim().length<3){suggest.classList.remove('show');return;}searchTimer=setTimeout(()=>searchPlaces(input.value.trim()),550);});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')searchPlaces(input.value.trim(),true);if(e.key==='Escape')suggest.classList.remove('show');});
+async function searchPlaces(q,chooseFirst=false){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&country=Türkiye&limit=6&addressdetails=1&q='+encodeURIComponent(q),{headers:{'Accept-Language':'tr'}});const data=await r.json();if(!data.length){suggest.innerHTML='<div class="suggestion">Sonuç bulunamadı.</div>';suggest.classList.add('show');return;}suggest.innerHTML=data.map((p,i)=>`<div class="suggestion" data-result="${i}">${esc(p.name||p.display_name.split(',')[0])}<small>${esc(p.display_name)}</small></div>`).join('');suggest.classList.add('show');suggest.querySelectorAll('[data-result]').forEach(el=>el.onclick=()=>chooseResult(data[+el.dataset.result]));if(chooseFirst)chooseResult(data[0]);}catch(e){toast('Arama servisine ulaşılamadı');}}
+function drawSelectedBoundary(geometry){
+ if(!geometry)return;
+ try{
+  if(map.getLayer('s360-selected-line'))map.removeLayer('s360-selected-line');
+  if(map.getLayer('s360-selected-fill'))map.removeLayer('s360-selected-fill');
+  if(map.getSource('s360-selected-area'))map.removeSource('s360-selected-area');
+  map.addSource('s360-selected-area',{type:'geojson',data:{type:'Feature',properties:{},geometry}});
+  map.addLayer({id:'s360-selected-fill',type:'fill',source:'s360-selected-area',paint:{'fill-color':'#66d4ad','fill-opacity':.10}});
+  map.addLayer({id:'s360-selected-line',type:'line',source:'s360-selected-area',paint:{'line-color':'#54c99d','line-width':2.4,'line-dasharray':[2,1]}});
+ }catch(e){console.warn('Selected boundary could not be drawn',e);}
+}
+function chooseResult(p){const c=[+p.lon,+p.lat];suggest.classList.remove('show');if(p.geojson)drawSelectedBoundary(p.geojson);if(p.boundingbox)map.fitBounds([[+p.boundingbox[2],+p.boundingbox[0]],[+p.boundingbox[3],+p.boundingbox[1]]],{padding:55,maxZoom:14});else map.flyTo({center:c,zoom:15,duration:1000});showLocation(c,p.name||'Arama sonucu');}
+map.on('click',e=>{if(suggest.classList.contains('show'))suggest.classList.remove('show');showLocation([e.lngLat.lng,e.lngLat.lat]);});
+setTheme(theme);map.fitBounds(bounds,{padding:20});setTimeout(()=>$('loading').classList.add('hide'),1200);
 })();
 </script>
-</body>
-</html>
+</body></html>
