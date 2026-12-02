@@ -239,7 +239,7 @@ function addHybridBaseLayers(){
  addRaster('s360-topographic','https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}','Topographic basemap © Esri, HERE, Garmin, FAO, NOAA, USGS, EPA, NPS',19);
  addRaster('s360-transport','https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}','Transportation reference © Esri',19);
  addRaster('s360-place-labels','https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}','Boundaries and place names © Esri',19);
- addRaster('s360-clean-map','https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png','© OpenStreetMap contributors © CARTO',19);
+ addRaster('s360-clean-map','https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}','Street map © Esri, HERE, Garmin, OpenStreetMap contributors',19);
  if(!map.getLayer('s360-imagery-layer'))map.addLayer({id:'s360-imagery-layer',type:'raster',source:'s360-imagery',paint:{'raster-fade-duration':180,'raster-saturation':-.18,'raster-contrast':.08,'raster-brightness-min':.015,'raster-brightness-max':.96}});
  if(!map.getLayer('s360-clean-map-layer'))map.addLayer({id:'s360-clean-map-layer',type:'raster',source:'s360-clean-map',layout:{visibility:'none'},paint:{'raster-fade-duration':180,'raster-saturation':-.04,'raster-contrast':.02}});
  if(!map.getLayer('s360-topographic-layer'))map.addLayer({id:'s360-topographic-layer',type:'raster',source:'s360-topographic',layout:{visibility:'none'},paint:{'raster-fade-duration':180,'raster-contrast':.08}});
